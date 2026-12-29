@@ -1,0 +1,206 @@
+/// This file contains all the styling related to the travel section of the website.
+@use '../abstracts/variables';
+@use '../abstracts/mixins' as m;
+
+.travel-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+    &__glow {
+        display: none;
+    }
+    &__image {
+        margin-top: 112px;
+    }
+    &__text {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-evenly;
+        h2 {
+            margin-top: 20px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+    }
+    &__paragraph {
+        margin-top: 30px;
+        text-align: center;
+        font-size: 14px;
+        line-height: 25px;
+        width: 85%;
+        margin-inline: auto;
+        letter-spacing: 0.9px;
+    }
+    &__subtitle {
+        margin-top: 35px;
+        letter-spacing: 3.1px;
+    }
+    &__paragraph-container {
+        @include m.text-clamp(4);
+        margin-inline: auto;
+    }
+    &__cards {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-evenly;
+        margin-top: 32px;
+        gap: 16px;
+    }
+    &__star-icon {
+        display: none;
+    }
+}
+
+@include m.up('xs') {
+    .travel-section {
+        position: relative;
+        &__glow {
+            display: inline-block;
+            position: absolute;
+            height: 406px;
+            width: 406px;
+            opacity: 0.5;
+            top: -30px;
+            right: -300px;
+            background: variables.$yellow;
+            filter: blur(170px);
+            z-index: 1;
+        }
+        &__image {
+            margin-top: 200px;
+            width: 100%;
+            img {
+                width: 100%;
+            }
+        }
+        &__text {
+            margin-top: 32px;
+            h2 {
+                font-size: 40px;
+                letter-spacing: 0.1px;
+            }
+        }
+        &__paragraph {
+            font-size: 1rem;
+            line-height: 1.74rem;
+            width: 84%;
+            letter-spacing: 1px;
+        }
+        &__subtitle {
+            text-align: center;
+            font-size: 22px;
+            letter-spacing: 5.1px;
+        }
+        &__cards {
+            width: 87%;
+            margin: auto;
+            margin-top: 64px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            place-items: center;
+            div {
+                width: 100%;
+            }
+        }
+    }
+    @supports (-moz-appearance: none) {
+        .travel-section {
+            &__glow {
+                opacity: 0.4;
+                filter: blur(500px);
+                width: 450px;
+            }
+        }
+    }
+}
+@include m.up('sm') {
+    .travel-section {
+        &__image {
+            margin-top: 115px;
+        }
+    }
+}
+
+@include m.up('lg') {
+    .travel-section {
+        flex-direction: row;
+        margin-top: 142px;
+        &__glow {
+            top: -300px;
+        }
+        &__image {
+            width: 100%;
+            margin-top: 0;
+            flex: 0.795;
+        }
+        &__content {
+            flex: 0.505;
+        }
+        &__text {
+            margin-top: 0;
+            align-items: flex-start;
+            justify-content: flex-start;
+            h2 {
+                text-align: left;
+                margin-top: 30px;
+                font-size: 55px;
+                width: 80%;
+                letter-spacing: 1.1px;
+            }
+        }
+        &__paragraph {
+            text-align: left;
+            margin-top: 38px;
+            margin-left: 0;
+            font-size: 22px;
+            width: 90%;
+            line-height: 2.3rem;
+            letter-spacing: 1.1px;
+        }
+        &__subtitle {
+            font-size: 30px;
+            letter-spacing: 6.1px;
+            margin-top: 0;
+            padding-right: 20px;
+        }
+        &__paragraph-container {
+            margin-inline-start: 0;
+        }
+        &__star-icon {
+            position: absolute;
+            top: -80px;
+            right: -235px;
+            width: 550px;
+            height: 450px;
+        }
+        &__cards {
+            margin: 0;
+            margin-top: 85px;
+            gap: 50px 15px;
+            place-items: start;
+            position: relative;
+            div {
+                height: 190px;
+                width: 270px;
+                span {
+                    font-size: 44px;
+                }
+                p {
+                    font-size: 24px;
+                    letter-spacing: 0px;
+                }
+            }
+        }
+    }
+}
+@include m.up('xl') {
+    .travel-section {
+        &__star-icon {
+            display: inline-block;
+        }
+    }
+}
