@@ -1,0 +1,112 @@
+/// This file contains the styles for the card components
+@use '../abstracts/variables';
+@use '../abstracts/mixins' as m;
+@use '../abstracts/functions' as f;
+
+.card {
+    width: 348px;
+    height: 151px;
+    border-radius: 32px;
+    box-shadow: inset 0 0 0 1px variables.$white;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-items: center;
+    span {
+        font-family: variables.$CircularStd-font-family;
+        font-weight: 700;
+        font-size: 2.3rem;
+        color: variables.$orange;
+        margin-top: 12px;
+    }
+    p {
+        font-size: 1.125rem;
+        margin-bottom: 12px;
+        color: variables.$black;
+        letter-spacing: 0.3px;
+    }
+}
+
+.testimonials__card {
+    height: 500px;
+    .profile {
+        margin: auto;
+        border-radius: 50%;
+        width: 128px;
+        height: 128px;
+        margin-top: 45px;
+    }
+    .stars {
+        display: flex;
+        justify-content: space-between;
+        width: 220px;
+        margin: auto;
+        margin-top: 35px;
+    }
+    p {
+        text-align: center;
+        color: variables.$black;
+        line-height: 1.7;
+        font-size: f.px-to-rem(17px);
+        width: 370px;
+        margin: auto;
+        margin-top: 70px;
+        letter-spacing: 0.1px;
+    }
+    h3 {
+        margin-top: 70px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    .card__name {
+        color: variables.$orange;
+    }
+}
+@include m.up('xs') {
+    .testimonials__card {
+        height: auto;
+        .stars {
+            margin-top: 30px;
+        }
+        h3 {
+            margin-top: 57px;
+            font-size: f.px-to-rem(26px);
+        }
+        p {
+            width: 60%;
+            font-size: f.px-to-rem(23px);
+            margin-top: 63px;
+            line-height: 1.65;
+        }
+    }
+}
+
+@include m.up('lg') {
+    .testimonials__card {
+        .profile {
+            width: 168px;
+            height: 168px;
+            margin-top: 58px;
+        }
+        h3 {
+            margin-top: 78px;
+            font-size: f.px-to-rem(32px);
+            letter-spacing: 1px;
+        }
+        .stars {
+            margin-top: 45px;
+            width: 285px;
+            img {
+                width: 35px;
+                height: 35px;
+            }
+        }
+        p {
+            margin-top: 72px;
+            max-width: 1070px;
+            font-size: f.px-to-rem(31px);
+            letter-spacing: 0.05px;
+        }
+    }
+}
