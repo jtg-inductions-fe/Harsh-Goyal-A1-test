@@ -1,0 +1,247 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+#
+# CodeRabbit config for UI induction assignments (HTML + SCSS + vanilla JS).
+# The full review rubric lives in .coderabbit/ui-review-guidelines.md. This file wires it in,
+# fixes the settings that made CodeRabbit skip most intern PRs, and adds per-file-type focus.
+
+language: en-US
+tone_instructions: >-
+  Senior buddy reviewing an intern. Every comment states What, Why (cite rule id like BEM-2),
+  and a concrete Fix with code. One comment per pattern, list other places. Never post vague
+  comments like "check this" or "not done".
+
+reviews:
+  profile: assertive
+  high_level_summary: true
+  high_level_summary_instructions: >-
+    Summarise what UI sections/components this PR adds. Then end with the "Summary for <intern>" table defined in
+    .coderabbit/ui-review-guidelines.md, with one status per area: BEM, SCSS modularity, mobile first, tokens & mixins,
+    JS modularity, accessibility, hygiene. Fill every row by reading the changed code yourself, naming the main problem with
+    its file and rule id. Review findings are not supplied at this point, so do not wait for them, do not give finding counts,
+    and never write "not available". Finish with the reminder line about collapsed comments from the same section.
+  poem: false
+  in_progress_fortune: false
+  sequence_diagrams: false
+  review_status: true
+  # Lists the guideline files and instructions each review used, so you can check the skill was applied.
+  review_details: true
+  collapse_walkthrough: true
+
+  auto_review:
+    enabled: true
+    drafts: false
+    # Interns stack PRs (section branch -> previous section branch). Without this CodeRabbit
+    # skipped 12 of 15 PRs with "Auto reviews are disabled on base/target branches other than the default branch".
+    base_branches: [".*"]
+    # Interns push many small fix commits. Don't auto-pause after 5 reviewed commits.
+    auto_pause_after_reviewed_commits: 0
+
+  path_filters:
+    - "!**/node_modules/**"
+    - "!dist/**"
+    - "!**/*.min.css"
+    - "!**/*.min.js"
+    - "!package-lock.json"
+    - "!yarn.lock"
+    - "!**/*.{png,jpg,jpeg,webp,svg,ico,woff,woff2,ttf,eot,otf}"
+
+  path_instructions:
+    - path: "**/*"
+      instructions: >-
+        Apply .coderabbit/ui-review-guidelines.md. Follow section 0 (comment format, what not to
+        comment on, priority order) strictly. Tag each comment with its category and rule id.
+        Group repeated occurrences of one pattern into a single comment with an "Also applies to" list.
+
+    - path: "**/*.html"
+      instructions: |
+        Check in this order:
+        1. A11Y: hidden mobile menu / collapsed accordion / closed modal content must not be reachable with Tab
+           (needs hidden, inert or visibility:hidden). Toggle buttons have aria-expanded="false" + aria-controls in markup.
+           aria-label on each icon-only link/button, not on a wrapper group. Meaningful alt text (never "logo"),
+           alt="" only for decorative images, no text in srcset, no empty srcset.
+        2. Semantics: header/nav/main/section/footer; nav wraps only the menu; menus are ul>li>a; no button
+           directly in ul; no headings inside button; address only for contact info; span not p for inline text.
+        3. Each section has an id + aria-labelledby pointing at its main heading (not a tagline above it), and an HTML
+           comment naming the section. Nav and footer links point to those ids. No href="" or href="#".
+           Social links go to the real site with target="_blank" rel="noopener noreferrer".
+        4. Component classes are standalone blocks, never scoped to a section: flag hero__card / hero__card__cta /
+           section__button and suggest card / card__cta / button with a variant modifier. A mix class next to a component
+           class (class="button hero__button") is only acceptable for placement (SCSS-MODULAR-4).
+           BEM in class attributes: no chained elements (a__b__c), modifiers never used as elements, state as a
+           modifier, variant modifiers by purpose (primary/secondary/outline), and no two conflicting variants on one
+           element. JS hooks use ids or js- prefixed classes.
+        5. No inline style attributes, no table layout, no leftover "Hello World" / commented-out markup,
+           and the stylesheet link points to the SCSS entry, not compiled CSS.
+        6. Images and fonts: format fits the content and names are descriptive, judged from the src (HYGIENE-8, HYGIENE-10);
+           loading="lazy" below the first screen; no fonts from a CDN link (HYGIENE-7); the image inside an icon-only
+           button never gives it a filename as its name (A11Y-5).
+
+    - path: "**/*.scss"
+      instructions: |
+        Check in this order:
+        0. SCSS-MODULAR (section 5a of the guidelines, highest priority). Ask: "If this card/button/badge appeared in
+           another section, could we reuse the markup with no new CSS?" Flag and use the section 5a template when:
+           - a generic component is styled as an element of a section (hero__card, hero__card__cta, pricing__button)
+             instead of its own block (.card, .card__cta, .button) in its own partial under components/ (folder grouping inside components/
+             is the intern's choice; never ask for atoms/molecules/organisms folders);
+           - a section, parent or mix class overrides a component's padding, colour, background, font, border, radius,
+             shadow, height or gap (.section .button {}, .section__button { padding }, !important). This is strictly
+             prohibited: require a variant in the component's own file (button--lg, card--compact, icon--lg);
+           - a mix class sets anything beyond external placement (margin, grid-*, flex item props, order, align-self, width);
+           - a component's base styles position itself (outer margin, fixed outer width, absolute offsets);
+           - the same visual pattern is written twice in different section partials (extract one component + variant);
+           - a layout/ section partial styles typography, buttons or cards in detail instead of only arranging components;
+           - a smaller component references a bigger one, or a component file references section classes.
+        1. Mobile first: base styles target mobile portrait; only min-width queries via the media-query mixin;
+           responsive rules colocated inside the block/element they change (not one big media block at the end).
+           Flag desktop-first base values such as a fixed max-width on .container.
+        2. Sizing (SCSS-13, SCSS-14, SCSS-8): flag fixed heights on sections, cards, menus and wrappers (height: 45vh,
+           height: 180px), unexplained numbers (width: 87.4%), and large margins that only clear an overflowing neighbour
+           (margin-top: 600px).
+        3. 7-1 structure: partials prefixed with _, every folder has _index.scss forwarding all partials (flag
+           partials that are never forwarded), sections in layout/, reusable UI in components/ (one partial per component, any grouping),
+           third-party in vendors/,
+           pages/ only for multi-page assignments and themes/ only when there are real themes, variables defined only in abstracts/_variables.scss, typography in base/_typography.scss.
+           Font sizes repeated outside typography when a class or mixin exists (SCSS-ARCH-7).
+        4. Tokens: no raw hex/rgba, font-family, font-weight numbers, z-index numbers, breakpoint px, shadows,
+           gradients, icon codepoints or asset/font URLs outside _variables.scss. Color tokens named by color without a color- prefix.
+        5. Mixins: use existing flex / font-face / font-style / media-query / ellipsis / line-clamp / interactive-states
+           mixins instead of hand-written CSS; don't override a mixin's output right after including it; one job per
+           mixin; ellipsis needs a max-width.
+        6. BEM & nesting: no tag selectors (nav, li > a, div, i) outside base/; all element/modifier rules nested with & inside
+           their block; at most 3 levels; .active/.open become modifiers.
+        7. Practice: rem not px (except 1px borders); correct shorthand and single-side margins; global defaults
+           (box-sizing, list-style, text-decoration, button reset, smooth scroll) belong in reset; no repeated container
+           max-width/margin auto; no negative-margin, hidden-element or zoom hacks; valid values (letter-spacing not %,
+           flex-start); no wholesale Figma CSS. Both flex and grid must be used somewhere in the project.
+
+    - path: "**/*.js"
+      instructions: |
+        Highest priority is JS-MODULAR (section 8 of the guidelines). For every interactive widget in this
+        assignment (modal, carousel/slider, accordion, tabs, dropdown, hamburger menu, or any custom component) ask:
+        "If we needed a second one on the page, how much code would we copy?" Flag and explain with the template in
+        section 8 when:
+          - widget logic lives inside a section file instead of its own module + SCSS component;
+          - a component queries outside its root (document.querySelectorAll('.close-btn')) or knows about other
+            components (a modal resetting the header menu);
+          - a component does more than one job (a modal containing carousel logic);
+          - caller-specific behaviour is hard-coded instead of passed as options/callbacks (onOpen, onClose,
+            onChange, onComplete, renderItem);
+          - text, items, durations or selectors are hard-coded instead of options with defaults;
+          - state has two owners (a trigger button enabled/disabled from two places);
+          - render code is duplicated (two functions building the same card);
+          - fetch/storage code is mixed with UI instead of a services/*.service.js module;
+          - callers pass child nodes the component could find inside its own root;
+          - module APIs are inconsistent (initModal vs createSlider) or export things nobody imports.
+        Always propose the concrete API: createX(rootEl, options) -> { open, close, destroy } (or a class), plus how the
+        existing caller would use it.
+        Then check: aria-expanded is updated on every toggle; hidden content is made inert/hidden; menu closes on link
+        click and Escape; state survives viewport resize (matchMedia change); classList.toggle instead of if/else add/remove;
+        braces on every if; no duplicate side effects; unexplained reflow tricks get a comment; no console.log; JSDoc on
+        every exported function (description, @param types, @returns, @example).
+        Also check values and calculations in every JS file, not only widgets: paths, breakpoints, durations and time units are
+        named constants and JS breakpoints equal the SCSS ones (JS-11); no calculation is written twice (JS-12); an event
+        handler does not swap the data the user is looking at (JS-6).
+
+    - path: "**/{package.json,.husky/**,.lintstagedrc*,vite.config.*}"
+      instructions: >-
+        Only check: package name is the project's (not the template name); no npm packages replacing things the
+        assignment wants done by hand (e.g. @fontsource fonts, UI frameworks like Bootstrap); lint-staged globs match nested
+        files (**/*.js). Do not comment on yarn vs npm vs npx or Node version wording.
+
+    - path: "**/*.md"
+      instructions: >-
+        Only check that README has a project heading and description, a git clone command, and install/run/build steps.
+        Do NOT comment on grammar, wording, heading levels or markdown formatting.
+
+    - path: "src/css/**"
+      instructions: >-
+        Compiled CSS must not be committed when SCSS sources exist (HYGIENE-2). Post one comment asking to delete these
+        files, add them to .gitignore, and link the SCSS entry from index.html. Do not review the contents.
+
+  pre_merge_checks:
+    title:
+      mode: warning
+      requirements: "Starts with the section or setup step it delivers, e.g. '<Section name>: layout and responsive styles'."
+    description:
+      mode: warning
+    custom_checks:
+      - name: "PR template filled"
+        mode: warning
+        uses_linked_issues: false
+        instructions: >-
+          Pass if the PR description contains Description, Testing Steps, Screenshots and Required Checklist sections,
+          none of them still contains a "[TODO:" placeholder, and (when any .html or .scss file changed) at least one
+          image or screenshot link is present. Otherwise fail and name the missing parts.
+      - name: "No compiled CSS committed"
+        mode: error
+        uses_linked_issues: false
+        instructions: >-
+          Fail if the PR adds or modifies any .css file under src/ (other than files inside a vendors/ folder) while .scss
+          files exist in the repo, or if index.html links a .css file under src/css/. Pass otherwise.
+      - name: "Reusable JS widgets"
+        mode: warning
+        uses_linked_issues: false
+        instructions: >-
+          For every JS file changed in this PR that implements an interactive widget (modal, carousel/slider, accordion, tabs,
+          dropdown, hamburger menu or any custom component): pass only if that widget is exported from its own module as a factory function or class that takes
+          a root element (or id) and options/callbacks, queries elements only inside that root, and does not reference
+          elements or state belonging to another widget or section. Fail and name each widget that is coupled to a section
+          or to another widget. Pass if no such widget code changed.
+      - name: "Standalone SCSS components"
+        mode: error
+        uses_linked_issues: false
+        instructions: >-
+          For every .scss and .html file changed in this PR: fail if (a) a generic UI component (button, card, badge, tag,
+          icon, avatar, heading, form field, list item) is styled through a section-scoped class such as hero__card,
+          hero__card__cta or footer__button instead of its own block (card, card__cta, button) defined under
+          components/; or (b) any selector outside a component's own partial changes that component's padding, color,
+          background, font, border, border-radius, box-shadow, height or gap, whether by descendant selector
+          (.section .button), by a mix class (.section__button on an element that also has class button), or with
+          !important. Name each offending selector and the variant to create (e.g. button--lg). Pass otherwise.
+      - name: "Fixed sizes and unnamed values"
+        mode: warning
+        uses_linked_issues: false
+        instructions: >-
+          Look only at lines added or changed in this PR. Fail if (a) a .scss file sets a fixed height (px, rem, vh or %) on a
+          section, card, menu or wrapper that holds text or other elements, instead of min-height, padding or aspect-ratio
+          (icons, avatars, decorative shapes and full-screen overlays are fine); (b) a .scss file outside
+          abstracts/_variables.scss contains a raw hex or rgba colour, z-index number or font-weight number; or (c) a .js file contains a
+          breakpoint, duration, time unit or asset path as a literal instead of a named constant. Name each file, line and
+          value. Pass otherwise.
+      - name: "Hidden UI not keyboard reachable"
+        mode: warning
+        uses_linked_issues: false
+        instructions: >-
+          For every collapsible or overlay UI changed in this PR (mobile nav menu, accordion panel, modal, drawer): pass only
+          if its closed state uses the hidden attribute, inert, display:none or visibility:hidden (not only transform,
+          max-height:0, opacity:0 or off-screen positioning), and its toggle button updates aria-expanded. Fail and name the element.
+
+  tools:
+    eslint:
+      enabled: true
+    stylelint:
+      enabled: true
+    htmlhint:
+      enabled: true
+    markdownlint:
+      enabled: false
+    languagetool:
+      enabled: false
+
+chat:
+  auto_reply: true
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      # Keep the files/applyTo form. A plain path applies a guideline only to files in its own folder,
+      # so ".coderabbit/ui-review-guidelines.md" on its own covers nothing in src/.
+      - files: ".coderabbit/ui-review-guidelines.md"
+        applyTo: "**/*"
+      # To keep one copy for all intern repos, store the file in a central repo and reference it instead, e.g.:
+      # - files: "jtg-induction/ui-review-standards:ui-review-guidelines.md"
+      #   applyTo: "**/*"
+  learnings:
+    scope: auto
